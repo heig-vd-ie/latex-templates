@@ -1,6 +1,11 @@
+
 % ======================================================================
-%  CleanWhite Doc -- template sobre pour documents courts (1--10 pages)
-%  Compte rendu de labo / proposition de projet / contrôle continu
+%  CleanWhite Doc -- template sobre pour documents courts (1-15 pages)
+%  Trois types de document pilotés par \DocKind : simple | toc | exam
+%    simple : document court, sans sommaire
+%    toc    : document court avec table des matières
+%    exam   : examen ; compile en ÉNONCÉ ou CORRIGÉ (\ifcorrections)
+%  Exemple : Examen -- Électronique de Puissance 2 (AFE + DAB)
 %  Compiler avec pdflatex (2 fois pour les références croisées)
 %  By Daniel Siemaszko and Lumo 2.0, HES-SO HEIG-VD, 2024
 % ======================================================================
@@ -17,15 +22,21 @@
 \usepackage{graphicx}
 \usepackage{booktabs}             % tableaux propres
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage{multicol}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{wrapfig}
-\usepackage[colorlinks=true, linkcolor=accenthesso,
-            urlcolor=accenthesso, citecolor=accenthesso,
-            pdftitle={\title{}}, pdfauthor={\author{}}]{hyperref}
+\usepackage{siunitx}              % unités SI (convention cours)
+\sisetup{per-mode=symbol, locale=FR}         % affiche m/s, V/microsecond etc. avec /
+\usepackage{bm}                   % vecteurs spatiaux en gras
+% NOTE ordre : xcolor et les définitions de couleurs AVANT hyperref,
+% pour que linkcolor/urlcolor/citecolor soient résolues correctement.
+\usepackage{xcolor}
+\usepackage{xstring}              % analyse de \DocKind (simple|toc|exam)
+\usepackage{comment}              % exclusion conditionnelle du corrigé
 
 % ------------------------- COULEUR & STYLE ---------------------------
-\usepackage{xcolor}
 \definecolor{accent}{RGB}{225,37,27}
 \definecolor{accenthesso}{RGB}{0,96,156}
 \definecolor{textgrey}{RGB}{150,139,131}
@@ -36,6 +47,72 @@
 \definecolor{accentpink}{RGB}{206,54,104}       % rose cerise
 \definecolor{accentteal}{RGB}{0,142,148}        % turquois sobre
 \definecolor{accentgold}{RGB}{172,134,0}        % ocre doré
+
+% ======================================================================
+%  TYPE DE DOCUMENT -- ÉDITER ICI
+% ======================================================================
+% Une seule valeur parmi : simple | exam
+\newcommand{\DocKind}{exam}
+
+% Mode exam uniquement : imprimer les corrigés ?
+\newif\ifcorrections
+\correctionstrue   % \correctionstrue  = version CORRIGÉ
+                   % \correctionsfalse = version ÉTUDIANT (énoncé seul)
+% Astuce : un examen peut aussi vouloir un sommaire ; dans ce cas
+% décommenter la ligne suivante (les modes restent cumulables).
+% \doctoctrue   % (défini plus bas -- déplacer après le bloc IfStrEqCase)
+
+\newif\iftoc
+\toctrue % \toctrue = table des matières incluse 
+% \tocfalse = pas de table des matières (document court)
+
+% ======================================================================
+%  MÉTADONNÉES DU DOCUMENT -- ÉDITER ICI
+% ======================================================================
+\newcommand{\DocTitleBase}{Examen}
+\newcommand{\DocSubtitle}{Sujet}
+\newcommand{\DocCourse}{Institut des Énergies}
+\newcommand{\DocAuthor}{Prof. John Doe, Prof. Jane Smith}
+\newcommand{\DocDate}{25 novembre 2026}
+\newcommand{\DocFootAuthor}{J. Doe, J. Smith}
+\newcommand{\DocFootDate}{24.11.2026}
+\title{\DocTitle}
+\author{\DocAuthor}
+
+% Logo discret en haut à droite de la première page (optionnel)
+\newif\ifshowlogo
+\showlogotrue                    % \showlogofalse pour masquer
+\newcommand{\LogoLeft}{\includegraphics[height=1.4cm]{Logos/IE_HEIG-VD_logotype_rouge_rvb}}
+\newcommand{\LogoRight}{\includegraphics[height=3.6cm]{Logos/HES_SO_Logo_RGB}}
+
+% ======================================================================
+%  DÉCODAGE DU TYPE -- ne pas éditer
+% ======================================================================
+\newif\ifdocsimple
+\newif\ifdocexam
+\IfStrEqCase{\DocKind}{%
+  {simple}{\docsimpletrue}%
+  {exam}{\docexamtrue}%
+}[\PackageWarning{CleanWhiteDoc}
+   {Valeur \DocKind\ inconnue pour \string\DocKind\ (simple|toc|exam). Retour a 'simple'.}%
+   \docsimpletrue]
+
+% Suffixe de titre et étiquette de pied de page automatiques (mode exam)
+\newcommand{\DocTitle}{\DocTitleBase}
+\newcommand{\DocFootTag}{}
+\ifdocexam
+  \ifcorrections
+    \renewcommand{\DocTitle}{\DocTitleBase\ -- Corrigé}
+    \renewcommand{\DocFootTag}{\;$\cdot$\;Corrigé}
+  \else
+    \renewcommand{\DocTitle}{\DocTitleBase\ -- Énoncé}
+    \renewcommand{\DocFootTag}{\;$\cdot$\;Énoncé}
+  \fi
+\fi
+
+% ======================================================================
+%  STYLE
+% ======================================================================
 
 \usepackage{enumitem}
 \setlist[itemize]{itemsep=0pt, parsep=0pt, topsep=4pt, rightmargin=2.5em}
@@ -54,25 +131,6 @@
 \titlespacing*{\subsection}{0pt}{1.2em}{0.4em}
 
 \graphicspath{{../Figures/}}
-
-% ======================================================================
-%  ÉDITER ICI -- métadonnées du document
-% ======================================================================
-\newcommand{\DocTitle}{Titre du Document}
-\newcommand{\DocSubtitle}{Sous-titre du document}
-\newcommand{\DocCourse}{Mini-projet -- Module XYZ}
-\newcommand{\DocAuthor}{Jane Doe, John Smith}
-\newcommand{\DocDate}{16 septembre 2026}
-\newcommand{\DocFootAuthor}{J. Doe, J. Smith}
-\newcommand{\DocFootDate}{16.09.2026}
-\title{\DocTitle}
-\author{\DocAuthor}
-
-% Logo discret en haut à droite de la première page (optionnel)
-\newif\ifshowlogo
-\showlogotrue                    % \showlogofalse pour masquer
-\newcommand{\LogoLeft}{\includegraphics[height=1.4cm]{IE_HEIG-VD_logotype_rouge_rvb}}
-\newcommand{\LogoRight}{\includegraphics[height=3.6cm]{HES_SO_Logo_RGB}}
 
 % ======================================================================
 %  PIED DE PAGE (à partir de la page 2 uniquement)
@@ -132,6 +190,38 @@
 \makeatother
 %    (les \@title etc. ci-dessus nécessitent le makeatletter englobant)
 
+
+% ======================================================================
+%  COMMANDES PROPRES À L'EXAMEN
+% ======================================================================
+% Barème : texte, jamais passé à \qty ou \num (convention siunitx)
+\newcommand{\pts}[1]{\hfill{\small\color{textgrey}[\,#1\,pts\/]}}
+\newcommand{\pt}[1]{\hfill{\small\color{textgrey}[\,#1\,pt\/]}}
+
+% ---- Énoncé : simple intertitre ----
+\newcommand{\enonce}{\subsection*{\color{accenthesso}Énoncé}}
+
+% ---- Corrigé : ENVIRONMENT conditionnel ----
+% Usage : \begin{corrige} ... solution ... \end{corrige}
+% \correctionstrue  : intertitre rouge + contenu imprimé
+% \correctionsfalse : contenu intégralement omis (package 'comment')
+% NB : en version étudiant, écrire \end{corrige} SEUL en début de ligne
+%      (contrainte du package comment) ; pas de verbatim dans le corps.
+\ifcorrections
+  \newenvironment{corrige}{\subsection*{\color{accent}Corrigé}}{}
+\else
+  \excludecomment{corrige}
+\fi
+
+% ======================================================================
+%  HYPERREF -- chargé en fin de préambule, APRÈS les couleurs et le titre
+% ======================================================================
+\usepackage[colorlinks=true, linkcolor=accenthesso,
+            urlcolor=accenthesso, citecolor=accenthesso,
+            pdfauthor={\DocAuthor}]{hyperref}
+\hypersetup{pdftitle={\DocTitle}}   % suit automatiquement énoncé/corrigé
+
+
 % ======================= CORPS DU DOCUMENT =============================
 \begin{document}
 
@@ -150,6 +240,10 @@
 \noindent\hspace*{\fill}{\small\textbf{Mots-clés :} mot-clé 1, mot-clé 2\hspace*{\fill}}
 
 \vspace{0.6em}
+\iftoc
+  \setcounter{tocdepth}{1}
+  \tableofcontents
+\fi
 
 % ---------------------- Contenu habituel ------------------------------
 \section{Introduction}
@@ -159,6 +253,69 @@ la \autoref{fig:exemple} montre un résultat, le
 
 \subsection{Contexte}
 Un peu de contexte ici.
+
+%  SQUELETTE MODE EXAM
+%  (pour un document simple/toc : effacer ce qui suit et rédiger
+%   normalement avec \section / \subsection ; le sommaire, le titre
+%   et le pied de page s'adaptent seuls)
+% ======================================================================
+
+\section{Question 1 -- Active Front-End}
+\enonce
+Un onduleur triphasé à \qty{10}{\kilo\hertz} alimente le réseau via un
+filtre $L$. Déterminer le régulateur de courant... \pts{6}
+
+        \begin{figure}[htbp]
+          \centering
+          \begin{tikzpicture}[>=Stealth, scale=1]
+            % axes d et q (échelle tension : 1 cm = 50 V ; courant : 1 cm = 10 A)
+            \draw[->, textgrey] (-0.3,0) -- (8.4,0) node[right] {$d$};
+            \draw[->, textgrey] (0,-2.2) -- (0,2.3) node[above] {$q$};
+            % courant absorbé, en avance de phi sur u_g
+            \draw[->, very thick, accentgreen] (0,0) -- (2.55,1.23)
+              node[above left] {$\vec{i}_g$};
+            % tension convertisseur
+            \draw[->, very thick, accent] (0,0) -- (5.76,1.60)
+              node[above] {$\vec{u}_s$};
+            % tension réseau
+            \draw[->, very thick, accenthesso] (0,0) -- (6.53,0)
+              node[midway, below] {$\vec{u}_g$};
+            % tension inductance u_L = j omega L i_g : de la pointe de u_g à celle de u_s
+            \draw[->, very thick, accentorange] (6.53,0) -- (5.76,1.60)
+              node[pos=0.5, right=4pt] {$\vec{u}_L = \mathrm{j}\omega L\,\vec{i}_g$};
+            % rappel : u_L est perpendiculaire à i_g, en avance de 90 degrés
+            \draw[->, thick, dashed, accentorange] (0,0) -- (-0.78,1.60)
+              node[above] {\footnotesize $\vec{u}_L$};
+            \draw[textgrey] (0.19,0.09) -- (0.10,0.27) -- (-0.09,0.18);
+            % angles
+            \draw[accentgreen] (1.6,0) arc[start angle=0, end angle=25.8, radius=1.6];
+            \node[accentgreen] at (2.0,0.42) {\small $\varphi$};
+            \draw[accent] (4.2,0) arc[start angle=0, end angle=15.5, radius=4.2];
+            \node[accent] at (4.6,0.55) {\small \ang{15.5}};
+          \end{tikzpicture}
+          \caption{Diagramme des phaseurs du cas retenu : le courant $\vec{i}_g$ est en avance de
+          $\varphi = \ang{25.8}$ sur $\vec{u}_g$ ; $\vec{u}_L$ est en avance
+          de \ang{90} sur $\vec{i}_g$ ;
+          $\vec{u}_s = \vec{u}_g + \vec{u}_L$, d'où $\vec{u}_s$ en avance de
+          \ang{15.5} sur $\vec{u}_g$.}
+          \label{fig:ex1_phaseurs}
+        \end{figure}
+
+\begin{corrige}
+  Le développement de la solution, visible uniquement lorsque
+  \verb|\correctionstrue|. Formules détaillées, courbes TikZ, etc.
+\end{corrige}
+
+\section{Question 2 -- Dual Active Bridge}
+\enonce
+Pour $U_1 = \qty{400}{\volt}$, $U_2 = \qty{48}{\volt}$,
+$L_\sigma = \qty{22}{\micro\henry}$ et $f_{sw} = \qty{100}{\kilo\hertz}$,
+calculer le déphasage $\delta$ nécessaire pour transférer
+$P = \qty{500}{\watt}$. \pts{4}
+
+\begin{corrige}
+  Deuxième corrigé, lui aussi masqué en version étudiant.
+\end{corrige}
 
 \section{Dispositif expérimental}
 \begin{enumerate}

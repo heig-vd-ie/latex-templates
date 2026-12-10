@@ -5,18 +5,22 @@
 \documentclass[aspectratio=169,10pt]{beamer}
 
 % ------------------------- PACKAGES -----------------------------------
-\usepackage[T1]{fontenc}
+\usepackage[T1]{fontenc} %	good kerning/accents for French.
 \usepackage[utf8]{inputenc} % not needed on LuaLaTeX/XeLaTeX
 \usepackage{lmodern}
 \usepackage{graphicx}
 \usepackage{booktabs}                 % clean tables
-\usepackage{amsmath} 
-\usepackage{tikz}
-\usepackage{circuitikz}
+\usepackage{amsmath}
+\usepackage{amssymb}          % \gtrsim, \lesssim (convention v3)
+\usepackage{bm}               % spatial vectors u_{alpha beta}
+\usepackage{textcomp}         % \textalpha\textbeta in section titles
+\usepackage{siunitx}
+\sisetup{per-mode=symbol, locale = FR}
+\usepackage{tikz} % drawings
+\usepackage{circuitikz} % electric circuits
 \usepackage{pgfplots}
-\usepackage[normalem]{ulem}
 \graphicspath{{../Figures/}}
-\pgfplotsset{compat=1.17}
+\pgfplotsset{compat=1.18}
 \usetikzlibrary{positioning,arrows.meta,calc}
 
 \usepackage{svg}
@@ -48,6 +52,9 @@
 \newcommand{\ProjectName}{My Awesome Project}   % shown in title page
 \newcommand{\ProjectFootName}{My Project}   % shown in footer
 
+\newif\ifdarkmode
+\darkmodetrue   % \darkmodetrue = dark background / \darkmodefalse = white
+
 %confidentiality flag: set to true or false
 \newif\ifconfidential
 \confidentialfalse   % set to \confidentialfalse or \confidentialtrue
@@ -55,8 +62,6 @@
 % Corner logos (replace file names; or set \showcornerlogosfalse)
 \newif\ifshowcornerlogos
 \showcornerlogostrue 
-\newcommand{\LogoTopRight}{\includegraphics[height=0.95cm]{IE_HEIG-VD_logotype_rouge_rvb}}
-\newcommand{\LogoBottomLeft}{\includegraphics[height=2cm]{HES_SO_Logo_RGB}}
 
 % ======================================================================
 %  THEME: all white, hairlines only, one (or two) accent color
@@ -73,22 +78,60 @@
 \definecolor{accentteal}{RGB}{0,142,148}        % turquois sobre
 \definecolor{accentgold}{RGB}{172,134,0}        % ocre doré
 
-\setbeamercolor{background canvas}{bg=white}
-\setbeamercolor{normal text}{fg=black!87}
-\setbeamercolor{structure}{fg=black!87}
+% ======================================================================
+%  MODE SWITCH -- semantic colors, defined per mode
+%  (frames below reference ONLY these names, never raw black!/white!)
+% ======================================================================
+\ifdarkmode
+  % ---- DARK MODE ----
+  \definecolor{background}{RGB}{0,0,0}
+  \definecolor{textcl}{RGB}{255,255,255}
+  \definecolor{titlecl}{RGB}{255,255,255}
+  \newcommand{\LogoTopRight}{\includegraphics[height=0.95cm]{Logos/IE_HEIG-VD_logotype_blanc-rvb}}
+  \newcommand{\LogoBottomLeft}{\includegraphics[height=2cm]{Logos/HES_SO_Logo_RGB}}
+\else
+  % ---- LIGHT MODE (original CleanWhite) ----
+  \definecolor{background}{RGB}{255,255,255}
+  \definecolor{textcl}{RGB}{0,0,0}
+  \definecolor{titlecl}{RGB}{225,37,27}
+  \newcommand{\LogoTopRight}{\includegraphics[height=0.95cm]{Logos/IE_HEIG-VD_logotype_rouge_rvb}}
+  \newcommand{\LogoBottomLeft}{\includegraphics[height=2cm]{Logos/HES_SO_Logo_RGB}}
+\fi
+
+\setbeamercolor{background canvas}{bg=background}
+\setbeamercolor{normal text}{fg=textcl!90}
+\setbeamercolor{structure}{fg=textcl!90}
 \setbeamercolor{alerted text}{fg=accent}
-\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{frametitle}{fg=textcl!90}
 \setbeamercolor{framesubtitle}{fg=textgrey}
 \setbeamercolor{title}{fg=accent}
 \setbeamercolor{subtitle}{fg=textgrey}
 \setbeamercolor{author}{fg=textgrey}
 \setbeamercolor{date}{fg=textgrey}
-\setbeamercolor{item}{fg=black!87}
-\setbeamercolor{enumerate item}{fg=accent!80}
-\setbeamercolor{block title}{fg=black!87,bg=white}
-\setbeamercolor{block body}{fg=black!80,bg=white}
+\setbeamercolor{item}{fg=textcl!90}
+\setbeamercolor{enumerate item}{fg=accent}
+\setbeamercolor{block title}{fg=textcl!90,bg=background}
+\setbeamercolor{block body}{fg=textcl!90,bg=background}
 \setbeamercolor{caption}{fg=textgrey}
 \setbeamercolor{block title example}{fg=accenthesso}
+
+
+% \setbeamercolor{background canvas}{bg=white}
+% \setbeamercolor{normal text}{fg=black!87}
+% \setbeamercolor{structure}{fg=black!87}
+% \setbeamercolor{alerted text}{fg=accent}
+% \setbeamercolor{frametitle}{fg=accent}
+% \setbeamercolor{framesubtitle}{fg=textgrey}
+% \setbeamercolor{title}{fg=accent}
+% \setbeamercolor{subtitle}{fg=textgrey}
+% \setbeamercolor{author}{fg=textgrey}
+% \setbeamercolor{date}{fg=textgrey}
+% \setbeamercolor{item}{fg=black!87}
+% \setbeamercolor{enumerate item}{fg=accent}
+% \setbeamercolor{block title}{fg=black!87,bg=white}
+% \setbeamercolor{block body}{fg=black!80,bg=white}
+% \setbeamercolor{caption}{fg=textgrey}
+% \setbeamercolor{block title example}{fg=accenthesso}
 
 \setbeamerfont{frametitle}{size=\large,series=\bfseries}
 \setbeamerfont{framesubtitle}{size=\footnotesize}
@@ -102,7 +145,7 @@
 \makeatletter
 \setbeamertemplate{frametitle}{% 
   \vspace*{-0.3ex}%
-  {\color{accent!60}\rule{0.33\linewidth}{0.5pt}}%$$
+  {\color{accent}\rule{0.33\linewidth}{0.5pt}}%$$
   \par\vspace*{-0.3ex}%
   {\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\insertframetitle}%
 
@@ -115,7 +158,7 @@
     \par\vspace{-0.7em}%
   \fi%
 
-  {\color{accent!60}\rule{0.66\linewidth}{0.5pt}}%
+  {\color{accent}\rule{0.66\linewidth}{0.5pt}}%
   \par\vspace{0.1em}%
 }
 \makeatother
@@ -130,9 +173,6 @@
       %\;$\cdot$\;\ProjectName%
       \;$\cdot$\;\insertshortauthor%
       \;$\cdot$\;\insertshortdate}%
-    %\hfill%
-    %{\scriptsize\color{black!75}\insertframenumber\,/\,\inserttotalframenumber}%
-    %\hspace*{1.6ex}%
   }%
   \vspace*{5.7ex}%
 }
@@ -172,10 +212,10 @@
 \makeatother
 
 % ---------- Subtle bullets ---------------------------------------------
-\setbeamertemplate{itemize item}{\textcolor{accent!75}{\footnotesize$\bullet$}}
-\setbeamertemplate{itemize subitem}{\textcolor{accent!60}{\footnotesize--}}
+\setbeamertemplate{itemize item}{\textcolor{accent}{\footnotesize$\bullet$}}
+\setbeamertemplate{itemize subitem}{\textcolor{accent}{\footnotesize--}}
 \setbeamertemplate{itemize subsubitem}{\textcolor{textgrey}{\tiny$\bullet$}}
-\setbeamertemplate{enumerate item}{\textcolor{accent!80}{\footnotesize\arabic{enumi}.}}
+\setbeamertemplate{enumerate item}{\textcolor{accent}{\footnotesize\arabic{enumi}.}}
 
 % ---------- Custom title page ------------------------------------------
 
@@ -183,13 +223,13 @@
   \begin{tikzpicture}[remember picture,overlay]
     \node[anchor=center, align=center, text width=0.85\paperwidth]
       at (current page.center) {%
-        {\usebeamerfont{frametitle}\huge\bfseries\color{accent}\inserttitle\par}
+        {\usebeamerfont{frametitle}\huge\bfseries\color{titlecl}\inserttitle\par}
         \vspace{0.45em}
         {\Large\color{textgrey}\insertsubtitle\par}
         \vspace{1.4em}
-        {\color{accent!60}\rule{0.3\linewidth}{0.6pt}\par}
+        {\color{accent}\rule{0.3\linewidth}{0.6pt}\par}
         \vspace{1.2em}
-        {\insertauthor\par}
+        {\color{textgrey}\insertauthor\par}
         \vspace{0.3em}
         {\small\color{textgrey}\ProjectName\par}
         \vspace{0.3em}
@@ -259,7 +299,7 @@
           xlabel={Time (s)}, ylabel={Throughput (Mbit/s)},
           grid=major, grid style={black!12},
           axis line style={black!40}, tick label style={black!60},
-          legend style={draw=none, font=\footnotesize},
+          legend style={draw=none, fill=background, text=textcl!90, font=\footnotesize}
         ]
         \addplot[accent, thick, mark=*] coordinates
           {(0,120)(1,260)(2,340)(3,410)(4,470)(5,512)};
@@ -281,8 +321,8 @@
   \begin{center}
     \begin{tikzpicture}
       \foreach \name/\rgb/\disp [count=\i from 0] in {
-          accenthesso/{0,96,156}/{HES-SO (bleu institutionnel)},
-          accent/{225,37,27}/{HEIG-VD (rouge vermillon)},
+          accenthesso/{0,96,156}/{bleu HES-SO},
+          accent/{225,37,27}/{rouge HEIG-VD},
           accentgreen/{0,132,86}/{Vert profond},
           accentpurple/{108,60,158}/{Violet moyen},
           accentorange/{232,116,17}/{Orange soutenu},
